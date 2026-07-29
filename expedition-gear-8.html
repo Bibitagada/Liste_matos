@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta name="theme-color" content="#1c2b24" />
+<title>Liste Matériel</title>
+<style>
+:root{
+  --bg:#f4f2ed; --panel:#ffffff; --ink:#1c2b24; --ink-soft:#5a6b60;
+  --border:#dcd8cc; --accent:#4f7a5c; --accent-dark:#3a5c44;
+  --warn:#b0793b; --danger:#a94442; --radius:10px;
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--border);background:var(--panel);
+  color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px;transition:background .15s,transform .1s}
+button:hover{background:#eef0ea} button:active{transform:scale(.97)}
+button.ghost{background:transparent} button.danger,.icon-btn.danger{color:var(--danger);border-color:#e3c9c8}
+input,select{font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--border);
+  border-radius:6px;background:var(--panel);color:var(--ink)}
+.app-shell{max-width:1200px;margin:0 auto;padding:16px;padding-bottom:60px}
+
+.app-header{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:12px;padding-bottom:18px;margin-bottom:18px}
+.app-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent) 60%,var(--warn) 100%);
+  clip-path:polygon(0 100%,8% 0,16% 100%,24% 30%,32% 100%,40% 10%,48% 100%,56% 40%,64% 100%,72% 0,80% 100%,88% 25%,100% 100%);}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{font-size:28px}
+.brand h1{margin:0;font-size:20px;color:var(--accent-dark)}
+.brand-sub{margin:0;font-size:12px;color:var(--ink-soft)}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.header-actions button:first-child{background:var(--accent);color:#fff;border-color:var(--accent-dark)}
+.header-actions button:first-child:hover{background:var(--accent-dark)}
+.header-actions button:disabled{opacity:.6;cursor:wait}
+
+.sync-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px}
+.sync-bar input{flex:1;min-width:160px}
+.sync-current-label{font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+.sync-current-label strong{color:var(--accent-dark)}
+.sync-status{font-size:12px;white-space:nowrap}
+
+.list-chips-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.list-chips-label{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em}
+.list-chip{display:inline-flex;align-items:center;background:var(--panel);border:1px solid var(--border);
+  border-radius:999px;overflow:hidden}
+.list-chip.active{border-color:var(--accent);background:#eef3ee}
+.list-chip-name{border:none;background:transparent;padding:5px 10px;font-size:12.5px;border-radius:0}
+.list-chip.active .list-chip-name{color:var(--accent-dark);font-weight:600}
+.list-chip-del{border:none;background:transparent;padding:5px 8px 5px 2px;font-size:11px;color:var(--ink-soft)}
+.list-chip-del:hover{color:var(--danger)}
+
+.person-manager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.person-list{display:flex;flex-wrap:wrap;gap:8px}
+.person-pill{display:flex;align-items:center;gap:6px;background:var(--panel);border:1.5px solid;
+  border-radius:999px;padding:4px 6px 4px 10px}
+.person-pill input{border:none;background:transparent;width:90px;padding:2px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.person-add{display:flex;gap:6px}
+.person-add input{width:160px}
+
+.view-switch{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.view-switch button{border-radius:999px}
+.view-switch .active,.tab.active{background:var(--accent);color:#fff;border-color:var(--accent-dark)}
+
+.filters-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.search-input{flex:1;min-width:180px}
+
+.category-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.tab{border-radius:999px;display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.tab-count{background:rgba(0,0,0,.08);border-radius:999px;padding:1px 6px;font-size:11px}
+.tab.active .tab-count{background:rgba(255,255,255,.25)}
+.tab-add{border-style:dashed;color:var(--accent-dark);font-weight:600}
+.tab-del{margin-left:2px;opacity:.7}
+.tab-del:hover{opacity:1}
+
+.totals-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.total-chip{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  padding:8px 14px;min-width:110px}
+.total-label{display:block;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em}
+.total-value{display:block;font-size:18px;font-weight:600;color:var(--accent-dark)}
+
+.item-table-wrap{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto}
+.item-table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
+.item-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft);
+  padding:10px 8px;border-bottom:2px solid var(--border);position:sticky;top:0;background:var(--panel)}
+.item-table td{padding:6px 8px;border-bottom:1px solid #eee;vertical-align:middle}
+.item-table tr.checked{opacity:.5}
+.item-table tr.checked .cell-name .editable{text-decoration:line-through}
+.item-table tr:hover{background:#fafaf6}
+.cell-name .editable,.cell-note .editable{cursor:text;padding:2px 4px;border-radius:4px;display:inline-block}
+.cell-name .editable:hover,.cell-note .editable:hover{background:#eef0ea}
+.cell-qty input{width:48px}
+.cell-weight{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.cell-weight input{width:64px}
+.cell-weight .unit{color:var(--ink-soft);font-size:11px}
+.cell-note input{width:140px}
+.note-text em{color:#aaa;font-style:normal}
+.assign-chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:#f0f0e8;
+  font-size:10px;font-weight:700;padding:0;color:var(--ink-soft)}
+.chip.active{color:#fff;border-color:transparent}
+.cell-actions{display:flex;gap:4px;white-space:nowrap}
+.icon-btn{border:none;background:transparent;font-size:14px;padding:4px 6px;border-radius:4px}
+.icon-btn:hover{background:#eef0ea}
+.add-item-bar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border)}
+.add-item-bar input{flex:1}
+.empty-state{text-align:center;color:var(--ink-soft);padding:24px;font-style:italic}
+
+.person-view{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.person-card{background:var(--panel);border:1.5px solid var(--border);border-radius:var(--radius);padding:0 14px}
+.person-card-header{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;list-style:none}
+.person-card-header::-webkit-details-marker{display:none}
+.person-card-header::before{content:"▸";transition:transform .15s;color:var(--ink-soft);flex-shrink:0}
+.person-card[open] .person-card-header::before{transform:rotate(90deg)}
+.person-card[open] .person-card-header{border-bottom:1px solid var(--border)}
+.person-card > .person-item-list, .person-card > .empty-state{margin-top:8px;padding-bottom:12px}
+.person-card-header h3{margin:0;flex:1;font-size:15px}
+.person-weight{font-size:12px;color:var(--ink-soft);font-weight:600}
+.person-item-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.person-item-list li{display:flex;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px dashed #eee;align-items:center}
+.pi-name{flex:1} .pi-cat{color:var(--ink-soft);font-size:11px} .pi-qty{color:var(--ink-soft)}
+.pi-weight{color:var(--accent-dark);font-weight:600;min-width:55px;text-align:right}
+.pi-shared{background:#eef0ea;border-radius:999px;padding:1px 6px;font-size:10px}
+
+/* Vue générale */
+.general-nav{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.general-nav select{flex:1;min-width:180px}
+.summary-details{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:16px;overflow:hidden}
+.summary-details summary{cursor:pointer;padding:12px 14px;font-weight:600;color:var(--accent-dark);
+  list-style:none;display:flex;align-items:center;gap:8px}
+.summary-details summary::-webkit-details-marker{display:none}
+.summary-details summary::before{content:"▸";transition:transform .15s}
+.summary-details[open] summary::before{transform:rotate(90deg)}
+.summary-body{padding:0 14px 14px}
+.summary-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:8px}
+.summary-row{display:flex;justify-content:space-between;gap:10px;background:var(--bg);
+  border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.summary-row b{color:var(--accent-dark)}
+.summary-sub{font-size:11px;color:var(--ink-soft);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+.gen-section{margin-bottom:14px;scroll-margin-top:14px;background:var(--panel);
+  border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.gen-section-title{display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;
+  cursor:pointer;list-style:none}
+.gen-section-title::-webkit-details-marker{display:none}
+.gen-section-title::before{content:"▸";transition:transform .15s;color:var(--accent-dark);flex-shrink:0}
+.gen-section[open] .gen-section-title::before{transform:rotate(90deg)}
+.gen-section-title h2{margin:0;font-size:16px;color:var(--accent-dark);flex:1}
+.gen-section-title .tab-count{font-size:11px}
+.gen-section .item-table-wrap{border:none;border-top:1px solid var(--border);border-radius:0}
+
+@media (max-width:640px){
+  .app-header{flex-direction:column;align-items:flex-start}
+  .header-actions{width:100%} .header-actions button{flex:1}
+  .item-table{min-width:700px}
+  .totals-bar{justify-content:space-between}
+  .total-chip{flex:1;min-width:45%}
+}
+</style>
+</head>
+<body>
+<div id="root" class="app-shell"></div>
+
+<script>
+"use strict";
+
+/* ============================== DONNÉES PAR DÉFAUT ============================== */
+
+const DEFAULT_CATEGORIES = ['Matos rocher','Matos glace','Big wall','Électronique','Pharmacie',
+  'Trousse de toilette','Cuisine','Couchage','Réparation vêtements'];
+const PALETTE = ['#4f7a5c','#b0793b','#5b6b8c','#8c5b6b','#6b8c5b','#8c7a5b'];
+const STORAGE_KEY = 'matos-patagonie-state-v2';
+const ROOM_CODE_KEY = 'matos-patagonie-room-code'; // conservé pour compat, plus utilisé directement
+const CURRENT_LIST_KEY = 'matos-patagonie-current-list';
+
+// ============================== SYNCHRONISATION FIREBASE (OPTIONNELLE) ==============================
+// Pour activer la synchro en temps réel entre téléphones :
+// 1. Crée un projet gratuit sur https://console.firebase.google.com
+// 2. Active "Firestore Database" (mode test suffit pour démarrer)
+// 3. Dans Paramètres du projet > Général > Tes applications > SDK, copie la config ici :
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDtoE6-688SPDo6Xm_P2B1I903JfqVJxDc",
+  authDomain: "liste-matos.firebaseapp.com",
+  projectId: "liste-matos",
+  storageBucket: "liste-matos.firebasestorage.app",
+  messagingSenderId: "887371863178",
+  appId: "1:887371863178:web:df524de3e89b6ba9b78973",
+};
+// Tant que apiKey est vide, la synchro est désactivée : l'app fonctionne exactement
+// comme avant, en local uniquement (localStorage), sans aucun appel réseau Firebase.
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function demoPeople(){
+  return [
+    { id:'p1', name:'Benoît', color: PALETTE[0] },
+    { id:'p2', name:'Coéquipier 2', color: PALETTE[1] },
+    { id:'p3', name:'Coéquipier 3', color: PALETTE[2] },
+  ];
+}
+
+function demoItems(){
+  const drafts = {
+    'Matos rocher': [
+      ['Corde à simple 60-70m',2,'commun',3800,"Une de réserve si trashée sur la voie"],
+      ['Corde tagline / demi-cordes',1,'commun',2500,''],
+      ["Rack coinceurs (Totems/BD Ultralights) jusqu'au #4",1,'commun',3200,'Simple rack + quelques doublons pour triples'],
+      ['Rack secondaire petits coinceurs + offsets',1,'commun',1800,'Double rack de petites tailles'],
+      ['Jeu de sturnuts/offset nuts',1,'commun',600,'1 jeu par voie, 2 jeux au total'],
+      ['Dégaines alpines simples',10,'commun',70,'Poids unitaire, mousquetons légers'],
+      ['Dégaines légères (type Camp Nano)',8,'commun',55,''],
+      ['Sangles double longueur',3,'commun',40,''],
+      ['Casque',1,'personnel',250,''],
+      ['Baudrier + porte-matériel',1,'personnel',400,''],
+      ["Système d'assurage (Grigri + Reverso)",1,'personnel',250,''],
+      ['Sac à magnésie + magnésie',1,'personnel',150,'Modèle léger et confortable'],
+      ["Chaussons d'escalade",1,'personnel',500,''],
+      ['Bâtons de rando/trek légers',1,'personnel',400,''],
+    ],
+    'Matos glace': [
+      ['Piolet classique',1,'personnel',500,''],
+      ['Outils à glace techniques (paire)',1,'personnel',1100,'Type BD Hydra + pièces de rechange'],
+      ['Crampons techniques acier',1,'personnel',900,'Pointes avant de rechange'],
+      ['Crampons alu / à sangles',1,'personnel',500,''],
+      ['Broches à glace 12-14cm (lot)',12,'commun',110,'Poids unitaire'],
+      ['Broches courtes / à vire (stubby)',2,'commun',90,''],
+      ['Pelle à neige ultralight',1,'commun',450,'Type PIEPS T500 / BD Transfer LT'],
+      ['Piquet à neige (picket)',2,'commun',300,'Utile sur neige peu consolidée'],
+      ['Baudrier léger acclimatation',1,'personnel',200,''],
+      ['Lime / affûteur multi-outils',1,'commun',100,'Une grosse au camp de base, une petite en voie'],
+    ],
+    'Big wall': [
+      ['Jumars',4,'commun',250,'Pour une équipe de 3'],
+      ['Étriers légers (aiders)',4,'commun',200,''],
+      ['Assortiment pitons + becs',1,'commun',1500,'4 gros becs, 4 moyens, 3 petits, lost arrows, angles, knifeblades'],
+      ["Perceuse d'urgence (kit quart de pouce)",1,'commun',800,'Pour ouvertures/premières uniquement'],
+      ['Cordelette 6mm (tat)',1,'commun',400,'20-30m au total'],
+      ['Marteau + porte-marteau',1,'commun',600,''],
+      ['Sac de hissage (hauler)',1,'commun',1200,''],
+      ['Cordelette 2mm et 3mm',1,'commun',200,'20 pieds de chaque'],
+    ],
+    'Électronique': [
+      ['Panneau solaire',1,'commun',500,''],
+      ['Batteries externes (rechargeables)',3,'commun',250,'Une petite, une plus grosse'],
+      ['Piles AAA/AA (lot pour frontales)',1,'commun',200,''],
+      ['Frontale',1,'personnel',90,'Une rechargeable en secours'],
+      ['Chargeurs / câbles / prises',1,'personnel',150,''],
+      ['Téléphone (photo/GPS)',1,'personnel',200,''],
+      ['Appareil photo + objectifs',1,'personnel',900,''],
+      ['Talkies-walkies',2,'commun',150,'À tester avant départ'],
+      ['Balise satellite (inReach Mini)',1,'commun',100,''],
+      ['Drone',1,'commun',250,'Optionnel'],
+    ],
+    'Pharmacie': [
+      ['Dexaméthasone',1,'commun',20,"Œdème cérébral d'altitude"],
+      ['Diamox (acétazolamide)',1,'commun',20,'Prévention MAM'],
+      ['Antalgique puissant sur ordonnance',1,'commun',20,''],
+      ['Ibuprofène / Paracétamol',1,'personnel',50,''],
+      ['Antinauséeux (Zofran)',1,'commun',15,''],
+      ['Antidiarrhéique (Imodium)',1,'commun',15,''],
+      ['Tinidazole 500mg (giardia)',1,'commun',15,'Traitement giardiase'],
+      ['Trousse premiers secours',1,'commun',400,'Sparadrap, compresses alcoolisées, pansements'],
+      ["Pastilles de purification d'eau",100,'commun',1,'100 doses de 1L'],
+      ["Stylo UV de désinfection d'eau",1,'commun',90,''],
+    ],
+    'Trousse de toilette': [
+      ['Gel hydroalcoolique',1,'personnel',100,''],
+      ['Lingettes bébé',1,'commun',300,''],
+      ['Crème solaire haute protection',1,'personnel',100,''],
+      ['Cache-nez',1,'personnel',20,''],
+      ['Lunettes de glacier',1,'personnel',40,''],
+      ["Bouchons d'oreilles + masque de sommeil",1,'personnel',20,''],
+      ['Papier toilette',3,'commun',60,''],
+      ['Kit de rasage',1,'personnel',100,''],
+    ],
+    'Cuisine': [
+      ['Réchaud (Jetboil/MSR Pocket Rocket)',1,'commun',400,''],
+      ['Popote titane légère',1,'commun',200,''],
+      ['Cartouches de gaz',20,'commun',220,'Poids unitaire, à acheter sur place si possible'],
+      ['Couverts spork',1,'personnel',20,''],
+      ['Gourdes Nalgene 1L',2,'personnel',180,'Prévoir housse isolante'],
+      ['Briquets',3,'commun',15,''],
+      ['Café + moyen de le préparer',1,'commun',500,'2 sachets de bon café'],
+      ['Repas lyophilisés',20,'personnel',150,'15-25 repas pour la voie/camp haut'],
+    ],
+    'Couchage': [
+      ['Tente basecamp (3P spacieuse 4 saisons)',1,'commun',3500,'Type BD Mission, Hilleberg'],
+      ['Tente technique 2P (voie)',1,'commun',1800,'Type BD Firstlight / Samaya 2P'],
+      ['Matelas confort camp de base',1,'personnel',800,'Type Big Agnes Rapide SL'],
+      ['Matelas ultraléger (voie)',1,'personnel',250,'Type Thermarest Uberlite'],
+      ['Oreiller gonflable',1,'personnel',60,''],
+      ['Duvet camp de base (-20°C confort)',1,'personnel',1400,''],
+      ['Duvet/quilt léger 2 personnes (voie)',1,'commun',1200,''],
+      ['Sursac bivouac simple/double',1,'personnel',400,''],
+      ['Couverture de survie',2,'commun',100,''],
+    ],
+    'Réparation vêtements': [
+      ['Duct tape / gaffer',1,'commun',120,''],
+      ['Patchs de réparation matelas',1,'commun',30,''],
+      ['Multi-outil avec pince',1,'commun',200,''],
+      ['Kit couture (aiguilles + fil solide)',1,'commun',30,'Utile pour vêtements et guêtres'],
+      ['Cordon élastique (bungee)',1,'commun',40,'Réparation arceaux de tente'],
+      ['Épingles à nourrice',10,'commun',2,''],
+    ],
+  };
+  let order = 0;
+  const items = [];
+  for(const cat of DEFAULT_CATEGORIES){
+    for(const [name,quantity,type,weightGrams,note] of drafts[cat]){
+      items.push({ id:uid(), category:cat, name, quantity, type,
+        assignedTo:[], weightGrams, note, checked:false, order:order++ });
+    }
+  }
+  return items;
+}
+
+/* ============================== ÉTAT ============================== */
+
+/* ============================== ÉTAT (multi-listes) ============================== */
+
+const DEFAULT_LIST_NAME = 'principale';
+function listStorageKey(name){ return 'matos-patagonie-list-' + name; }
+
+// Migration : si l'app a déjà été utilisée avant l'ajout du multi-listes,
+// les anciennes données (sous l'ancienne clé unique) deviennent la liste "principale".
+function migrateLegacyStateIfNeeded(){
+  try{
+    const alreadyMigrated = localStorage.getItem(listStorageKey(DEFAULT_LIST_NAME));
+    const legacy = localStorage.getItem(STORAGE_KEY);
+    if(!alreadyMigrated && legacy){
+      localStorage.setItem(listStorageKey(DEFAULT_LIST_NAME), legacy);
+    }
+  }catch(e){ /* tant pis, on repartira sur une liste neuve */ }
+}
+
+function loadListState(name){
+  try{
+    const raw = localStorage.getItem(listStorageKey(name));
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(!parsed.categories || parsed.categories.length===0) parsed.categories = DEFAULT_CATEGORIES.slice();
+      return parsed;
+    }
+  }catch(e){ /* on retombe sur une liste de démo neuve */ }
+  // Toute nouvelle liste démarre avec le même jeu de démo, prêt à personnaliser.
+  return { people: demoPeople(), items: demoItems(), categories: DEFAULT_CATEGORIES.slice() };
+}
+
+migrateLegacyStateIfNeeded();
+
+let currentListName = localStorage.getItem(CURRENT_LIST_KEY) || DEFAULT_LIST_NAME;
+let state = loadListState(currentListName);
+localStorage.setItem(listStorageKey(currentListName), JSON.stringify(state));
+
+const ui = {
+  view: 'categorie',            // 'categorie' | 'personne' | 'general'
+  activeCategory: state.categories[0],
+  search: '',
+  owner: 'tout',                 // 'tout' | 'groupe' | 'personnel' | personId
+  dragId: null,
+  openCategories: new Set(),    // catégories ouvertes manuellement en vue générale (survit aux re-rendus)
+  closedInCategoryView: new Set(), // catégories repliées manuellement en vue par catégorie (ouvertes par défaut)
+  openPersons: new Set(),       // personnes dépliées manuellement en vue par personne
+};
+
+// Change de liste active : sauvegarde locale immédiate, chargement (ou création) de la nouvelle,
+// et re-connexion de la synchro Firebase sur cette nouvelle liste si elle est configurée.
+function switchList(name){
+  name = (name || '').trim();
+  if(!name || name === currentListName) return;
+
+  if(sync.unsubscribe){ sync.unsubscribe(); sync.unsubscribe = null; }
+
+  currentListName = name;
+  localStorage.setItem(CURRENT_LIST_KEY, name);
+  state = loadListState(name);
+  localStorage.setItem(listStorageKey(name), JSON.stringify(state));
+  ui.activeCategory = state.categories[0] || '';
+  setSyncStatus('disabled');
+  render();
+
+  if(sync.available && sync.db) connectRoom(name);
+}
+
+/* ============================== SYNCHRONISATION (état) ============================== */
+
+const sync = {
+  available: !!FIREBASE_CONFIG.apiKey,   // la fonctionnalité est-elle configurée ?
+  status: 'disabled',                     // 'disabled' | 'connecting' | 'connected' | 'offline' | 'error'
+  db: null,
+  unsubscribe: null,
+  applyingRemote: false,   // true pendant qu'on applique une mise à jour reçue (évite les boucles d'écho)
+};
+
+function setSyncStatus(status){
+  sync.status = status;
+  // On ne redessine que le bandeau si possible pour éviter de perdre le focus d'un champ en cours d'édition ;
+  // à défaut (bandeau pas encore dans le DOM), un render complet est déclenché par l'appelant.
+  const el = document.getElementById('sync-status-dot');
+  if(el){ el.textContent = syncStatusLabel(); el.className = 'sync-status sync-status-' + status; }
+}
+
+function syncStatusLabel(){
+  switch(sync.status){
+    case 'connecting': return '🟡 Connexion…';
+    case 'connected': return '🟢 Synchronisé';
+    case 'offline': return '⚪ Hors ligne';
+    case 'error': return '🔴 Erreur de synchro';
+    default: return '';
+  }
+}
+
+async function initSync(){
+  if(!sync.available) return; // pas de config Firebase renseignée : on ne fait rien, aucun appel réseau
+  try{
+    await loadScript('https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js');
+    if(typeof firebase === 'undefined' || !firebase.initializeApp){
+      throw new Error('SDK Firebase introuvable après chargement');
+    }
+    firebase.initializeApp(FIREBASE_CONFIG);
+    sync.db = firebase.firestore();
+    connectRoom(currentListName);
+  }catch(err){
+    console.warn('[Sync] Firebase indisponible, on reste en local uniquement :', err.message);
+    setSyncStatus('error');
+  }
+}
+
+function connectRoom(code){
+  code = (code || '').trim();
+  if(!code || !sync.db) return;
+  if(sync.unsubscribe){ sync.unsubscribe(); sync.unsubscribe = null; }
+
+  setSyncStatus('connecting');
+
+  sync.unsubscribe = sync.db.collection('expeditions').doc(code).onSnapshot(
+    (snap) => {
+      if(snap.exists){
+        const remote = snap.data();
+        if(remote && remote.people && remote.items && remote.categories){
+          sync.applyingRemote = true;
+          state = { people: remote.people, items: remote.items, categories: remote.categories };
+          if(!state.categories.includes(ui.activeCategory)) ui.activeCategory = state.categories[0] || '';
+          localStorage.setItem(listStorageKey(currentListName), JSON.stringify(state));
+          render();
+          sync.applyingRemote = false;
+        }
+      } else {
+        // Room toute neuve : on y publie l'état local actuel comme point de départ.
+        pushToRoom();
+      }
+      setSyncStatus('connected');
+    },
+    (err) => {
+      console.warn('[Sync] Erreur de connexion à la room :', err.message);
+      setSyncStatus('offline');
+    }
+  );
+}
+
+function pushToRoom(){
+  if(!sync.db || !currentListName || sync.applyingRemote) return;
+  sync.db.collection('expeditions').doc(currentListName).set(state)
+    .catch(err => { console.warn('[Sync] Échec d\'envoi :', err.message); setSyncStatus('offline'); });
+}
+
+function persist(){
+  localStorage.setItem(listStorageKey(currentListName), JSON.stringify(state));
+  if(sync.available && sync.db && !sync.applyingRemote) pushToRoom();
+}
+
+function update(mutator){
+  mutator(state);
+  persist();
+  render();
+}
+
+/* ============================== HELPERS ============================== */
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function slug(s){
+  return 'cat-' + String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+}
+function formatWeight(g){
+  return g >= 1000 ? (g/1000).toFixed(2) + ' kg' : Math.round(g) + ' g';
+}
+function personName(id){
+  const p = state.people.find(p => p.id === id);
+  return p ? p.name : '?';
+}
+function filteredItems(){
+  return state.items.filter(it => {
+    if(ui.search.trim() && !it.name.toLowerCase().includes(ui.search.trim().toLowerCase())) return false;
+    if(ui.owner === 'groupe' && it.type !== 'commun') return false;
+    if(ui.owner === 'personnel' && it.type !== 'personnel') return false;
+    if(ui.owner !== 'tout' && ui.owner !== 'groupe' && ui.owner !== 'personnel' && !it.assignedTo.includes(ui.owner)) return false;
+    return true;
+  });
+}
+
+/* ============================== RENDU ============================== */
+
+const root = document.getElementById('root');
+
+function render(){
+  let body = '';
+  if(ui.view === 'categorie') body = renderCategoryView();
+  else if(ui.view === 'personne') body = renderPersonView();
+  else body = renderGeneralView();
+
+  root.innerHTML = renderHeader() + renderSyncBar() + renderPersonManager() + renderViewSwitch() + body;
+  attachEvents();
+}
+
+// Renvoie les noms de toutes les listes déjà créées sur cet appareil,
+// en scannant les clés localStorage qui correspondent au préfixe des listes.
+function getKnownListNames(){
+  const prefix = listStorageKey('');
+  const names = [];
+  for(let i = 0; i < localStorage.length; i++){
+    const key = localStorage.key(i);
+    if(key && key.startsWith(prefix)) names.push(key.slice(prefix.length));
+  }
+  return names.sort((a, b) => a.localeCompare(b, 'fr'));
+}
+
+function renderSyncBar(){
+  const statusPart = sync.available
+    ? `<span id="sync-status-dot" class="sync-status sync-status-${sync.status}">${syncStatusLabel()}</span>`
+    : '';
+  const known = getKnownListNames();
+  const chips = known.map(name => `
+    <span class="list-chip ${name===currentListName?'active':''}">
+      <button class="list-chip-name" data-listname="${esc(name)}" title="Basculer sur « ${esc(name)} »">${esc(name)}</button>
+      ${known.length > 1 ? `<button class="list-chip-del" data-listname="${esc(name)}" title="Retirer cette liste de cet appareil">✕</button>` : ''}
+    </span>`).join('');
+
+  return `
+  <div class="sync-bar">
+    <span class="sync-current-label">Liste : <strong>${esc(currentListName)}</strong></span>
+    <input id="list-name-input" placeholder="Nom de la liste (ex. patagonia, espagne…)" value="" />
+    <button id="btn-switch-list">Changer de liste</button>
+    ${statusPart}
+  </div>
+  <div class="list-chips-bar">
+    <span class="list-chips-label">Mes listes :</span>
+    ${chips}
+  </div>`;
+}
+
+function renderHeader(){
+  return `
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">⛰</span>
+      <div>
+        <h1>Liste Matériel</h1>
+        <p class="brand-sub">Gestion de matériel — équipe de ${state.people.length}</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-export-pdf">Export PDF</button>
+      <button id="btn-save-template">Sauver modèle</button>
+      <button id="btn-load-template">Charger modèle</button>
+      <input id="file-template" type="file" accept="application/json" hidden />
+      <button class="ghost danger" id="btn-reset">Réinitialiser</button>
+    </div>
+  </header>`;
+}
+
+function renderPersonManager(){
+  const pills = state.people.map(p => `
+    <div class="person-pill" style="border-color:${p.color}" data-person="${p.id}">
+      <span class="dot" style="background:${p.color}"></span>
+      <input class="person-rename" data-id="${p.id}" value="${esc(p.name)}" />
+      <button class="icon-btn danger person-delete" data-id="${p.id}" title="Retirer">✕</button>
+    </div>`).join('');
+  return `
+  <div class="person-manager">
+    <div class="person-list">${pills}</div>
+    <div class="person-add">
+      <input id="new-person-name" placeholder="Ajouter une personne…" />
+      <button id="btn-add-person">+ Ajouter</button>
+    </div>
+  </div>`;
+}
+
+function renderViewSwitch(){
+  return `
+  <div class="view-switch">
+    <button class="${ui.view==='categorie'?'active':''}" data-view="categorie">Vue par catégorie</button>
+    <button class="${ui.view==='personne'?'active':''}" data-view="personne">Vue par personne</button>
+    <button class="${ui.view==='general'?'active':''}" data-view="general">Vue générale</button>
+  </div>`;
+}
+
+function renderCategoryTabs(filtered){
+  const tabs = state.categories.map(cat => {
+    const items = filtered.filter(i => i.category === cat);
+    const active = cat === ui.activeCategory;
+    return `<button class="tab ${active?'active':''}" data-cat="${esc(cat)}">
+      ${esc(cat)}<span class="tab-count">${items.filter(i=>i.checked).length}/${items.length}</span>
+      ${active ? `<span class="icon-btn tab-del" data-action="delete-category" data-cat="${esc(cat)}" title="Supprimer cette catégorie">✕</span>` : ''}
+    </button>`;
+  }).join('');
+  return `<nav class="category-tabs">${tabs}
+    <button class="tab tab-add" id="btn-add-category">+ Catégorie</button>
+  </nav>`;
+}
+
+function renderFiltersBar(){
+  const ownerOptionsRaw = ['<option value="tout">Tout le monde</option>','<option value="groupe">Groupe</option>','<option value="personnel">Personnel</option>']
+    .concat(state.people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`)).join('');
+  const ownerOptions = ownerOptionsRaw.replace(`value="${ui.owner}"`, `value="${ui.owner}" selected`);
+  return `
+  <div class="filters-bar">
+    <input class="search-input" id="search-input" placeholder="🔎 Rechercher un item…" value="${esc(ui.search)}" />
+    <select id="owner-filter">${ownerOptions}</select>
+  </div>`;
+}
+
+function renderCategoryView(){
+  const filtered = filteredItems();
+  const catItemsAll = state.items.filter(it => it.category === ui.activeCategory);
+  const catItemsFiltered = filtered.filter(it => it.category === ui.activeCategory).sort((a,b)=>a.order-b.order);
+
+  const totalQty = catItemsAll.reduce((s,i)=>s+i.quantity,0);
+  const totalWeight = catItemsAll.reduce((s,i)=>s+i.weightGrams*i.quantity,0);
+  const takenAll = filtered.filter(i=>i.category===ui.activeCategory && i.checked).length;
+  const remainingAll = catItemsFiltered.length - catItemsFiltered.filter(i=>i.checked).length;
+
+  const totals = `
+  <div class="totals-bar">
+    <div class="total-chip"><span class="total-label">Quantité catégorie</span><span class="total-value">${totalQty}</span></div>
+    <div class="total-chip"><span class="total-label">Poids catégorie</span><span class="total-value">${formatWeight(totalWeight)}</span></div>
+    <div class="total-chip"><span class="total-label">Pris</span><span class="total-value">${takenAll}</span></div>
+    <div class="total-chip"><span class="total-label">Restants</span><span class="total-value">${remainingAll}</span></div>
+  </div>`;
+
+  const isOpen = !ui.closedInCategoryView.has(ui.activeCategory);
+  const table = `
+  <details class="gen-section" ${isOpen ? 'open' : ''}>
+    <summary class="gen-section-title">
+      <h2>${esc(ui.activeCategory)}</h2>
+      <span class="tab-count">${catItemsAll.filter(i=>i.checked).length}/${catItemsAll.length} pris</span>
+    </summary>
+    ${renderCategoryTable(ui.activeCategory, catItemsFiltered)}
+  </details>`;
+
+  return renderFiltersBar() + renderCategoryTabs(filtered) + totals + table;
+}
+
+function renderCategoryTable(cat, items){
+  const rows = items.map(renderItemRow).join('') ||
+    `<tr><td colspan="8" class="empty-state">Aucun item ne correspond aux filtres actuels.</td></tr>`;
+  return `
+  <div class="item-table-wrap" data-category-table="${esc(cat)}">
+    <table class="item-table">
+      <thead><tr>
+        <th></th><th>Nom</th><th>Qté</th><th>Attribution</th><th>Type</th><th>Poids</th><th>Note</th><th></th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="add-item-bar">
+      <input class="new-item-name" data-cat="${esc(cat)}" placeholder="Ajouter un item à « ${esc(cat)} »…" />
+      <button class="btn-add-item" data-cat="${esc(cat)}">+ Ajouter</button>
+    </div>
+  </div>`;
+}
+
+function renderItemRow(item){
+  const chips = state.people.map(p => {
+    const active = item.assignedTo.includes(p.id);
+    return `<button class="chip ${active?'active':''}" style="${active?'background:'+p.color:''}"
+      data-item="${item.id}" data-person="${p.id}" data-action="toggle-assign" title="Attribuer à ${esc(p.name)}">
+      ${esc(p.name.slice(0,2).toUpperCase())}</button>`;
+  }).join('');
+
+  return `
+  <tr class="${item.checked?'checked':''}" draggable="true" data-item="${item.id}">
+    <td class="cell-check"><input type="checkbox" data-item="${item.id}" data-field="checked" ${item.checked?'checked':''} /></td>
+    <td class="cell-name"><span class="editable" data-item="${item.id}" data-field="name" data-edit="text">${esc(item.name)}</span></td>
+    <td class="cell-qty"><input type="number" min="1" value="${item.quantity}" data-item="${item.id}" data-field="quantity" /></td>
+    <td class="cell-assign"><div class="assign-chips">${chips}</div></td>
+    <td class="cell-type">
+      <select data-item="${item.id}" data-field="type">
+        <option value="commun" ${item.type==='commun'?'selected':''}>commun</option>
+        <option value="personnel" ${item.type==='personnel'?'selected':''}>personnel</option>
+      </select>
+    </td>
+    <td class="cell-weight">
+      <input type="number" min="0" value="${item.weightGrams}" data-item="${item.id}" data-field="weightGrams" />
+      <span class="unit">g</span>
+    </td>
+    <td class="cell-note"><span class="editable note-text" data-item="${item.id}" data-field="note" data-edit="text">${item.note ? esc(item.note) : '<em>ajouter une note</em>'}</span></td>
+    <td class="cell-actions">
+      <button class="icon-btn" data-item="${item.id}" data-action="duplicate" title="Dupliquer">⧉</button>
+      <button class="icon-btn danger" data-item="${item.id}" data-action="delete" title="Supprimer">✕</button>
+    </td>
+  </tr>`;
+}
+
+function renderPersonView(){
+  const cards = state.people.map(p => {
+    const items = state.items.filter(it => it.assignedTo.includes(p.id));
+    const weight = items.reduce((s,it)=> s + (it.weightGrams*it.quantity)/it.assignedTo.length, 0);
+    const list = items.length === 0
+      ? `<p class="empty-state">Aucun item attribué pour l'instant.</p>`
+      : `<ul class="person-item-list">${items.map(it => `
+          <li>
+            <span class="pi-name">${esc(it.name)}</span>
+            <span class="pi-cat">${esc(it.category)}</span>
+            <span class="pi-qty">×${it.quantity}</span>
+            <span class="pi-weight">${formatWeight(it.weightGrams)}</span>
+            ${it.assignedTo.length>1 ? '<span class="pi-shared">partagé</span>' : ''}
+          </li>`).join('')}</ul>`;
+    const isOpen = ui.openPersons.has(p.id);
+    return `
+    <details class="person-card" style="border-color:${p.color}" data-person-id="${p.id}" ${isOpen ? 'open' : ''}>
+      <summary class="person-card-header">
+        <span class="dot" style="background:${p.color}"></span>
+        <h3>${esc(p.name)}</h3>
+        <span class="person-weight">${formatWeight(weight)}</span>
+        <button class="ghost" data-action="export-person-pdf" data-id="${p.id}">PDF</button>
+      </summary>
+      ${list}
+    </details>`;
+  }).join('');
+  return `<div class="person-view">${cards}</div>`;
+}
+
+function renderGeneralView(){
+  const filtered = filteredItems();
+
+  // Navigation rapide : sauter à une catégorie
+  const navOptions = state.categories.map(cat => `<option value="${slug(cat)}">${esc(cat)}</option>`).join('');
+  const nav = `
+  <div class="general-nav">
+    <select id="general-jump">
+      <option value="">Aller à une catégorie…</option>
+      ${navOptions}
+    </select>
+  </div>`;
+
+  // Résumé global (dans un menu déroulant / collapsible)
+  const totalWeight = state.items.reduce((s,it)=>s+it.weightGrams*it.quantity,0);
+  const totalItems = state.items.length;
+  const totalTaken = state.items.filter(i=>i.checked).length;
+
+  const perCategory = state.categories.map(cat => {
+    const items = state.items.filter(it=>it.category===cat);
+    const w = items.reduce((s,it)=>s+it.weightGrams*it.quantity,0);
+    return `<div class="summary-row"><span>${esc(cat)}</span><b>${formatWeight(w)} · ${items.filter(i=>i.checked).length}/${items.length}</b></div>`;
+  }).join('');
+
+  const perPerson = state.people.map(p => {
+    const items = state.items.filter(it=>it.assignedTo.includes(p.id));
+    const w = items.reduce((s,it)=>s+(it.weightGrams*it.quantity)/it.assignedTo.length,0);
+    return `<div class="summary-row"><span>${esc(p.name)}</span><b>${formatWeight(w)}</b></div>`;
+  }).join('');
+  const groupWeight = state.items.filter(it=>it.type==='commun').reduce((s,it)=>s+it.weightGrams*it.quantity,0);
+
+  const summary = `
+  <details class="summary-details" open>
+    <summary>Résumé de tout le matos — ${totalTaken}/${totalItems} pris · ${formatWeight(totalWeight)} au total</summary>
+    <div class="summary-body">
+      <div class="summary-sub">Poids par catégorie</div>
+      <div class="summary-grid">${perCategory}</div>
+      <div class="summary-sub">Poids porté par personne</div>
+      <div class="summary-grid">
+        ${perPerson}
+        <div class="summary-row"><span>Matériel commun (groupe)</span><b>${formatWeight(groupWeight)}</b></div>
+      </div>
+    </div>
+  </details>`;
+
+  // Catégorie par catégorie, tables complètes et éditables — repliées par défaut pour épurer l'affichage,
+  // mais ouvertes automatiquement si une recherche/filtre actif y trouve des résultats.
+  const filterActive = ui.search.trim() !== '' || ui.owner !== 'tout';
+  const sections = state.categories.map(cat => {
+    const items = filtered.filter(it=>it.category===cat).sort((a,b)=>a.order-b.order);
+    const all = state.items.filter(it=>it.category===cat);
+    const shouldOpen = (filterActive && items.length > 0) || ui.openCategories.has(cat);
+    return `
+    <details class="gen-section" id="${slug(cat)}" ${shouldOpen ? 'open' : ''}>
+      <summary class="gen-section-title">
+        <h2>${esc(cat)}</h2>
+        <span class="tab-count">${all.filter(i=>i.checked).length}/${all.length} pris · ${formatWeight(all.reduce((s,i)=>s+i.weightGrams*i.quantity,0))}</span>
+      </summary>
+      ${renderCategoryTable(cat, items)}
+    </details>`;
+  }).join('');
+
+  return renderFiltersBar() + nav + summary + sections;
+}
+
+/* ============================== ÉVÉNEMENTS ============================== */
+
+function attachEvents(){
+  root.querySelector('#btn-export-pdf').addEventListener('click', onExportPdf);
+  root.querySelector('#btn-save-template').addEventListener('click', onSaveTemplate);
+  root.querySelector('#btn-load-template').addEventListener('click', () => root.querySelector('#file-template').click());
+  root.querySelector('#file-template').addEventListener('change', onLoadTemplate);
+  root.querySelector('#btn-reset').addEventListener('click', onReset);
+
+  const switchBtn = root.querySelector('#btn-switch-list');
+  if(switchBtn){
+    const listInput = root.querySelector('#list-name-input');
+    switchBtn.addEventListener('click', () => { switchList(listInput.value); });
+    listInput.addEventListener('keydown', e => { if(e.key==='Enter') switchList(listInput.value); });
+  }
+
+  root.querySelectorAll('.list-chip-name').forEach(btn => {
+    btn.addEventListener('click', () => switchList(btn.dataset.listname));
+  });
+  root.querySelectorAll('.list-chip-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const name = btn.dataset.listname;
+      if(name === currentListName){
+        alert('Impossible de retirer la liste actuellement affichée. Bascule d\'abord sur une autre liste.');
+        return;
+      }
+      if(confirm(`Retirer la liste « ${name} » de cet appareil ? Elle reste disponible en ligne si Firebase est configuré et que tu la retapes plus tard.`)){
+        localStorage.removeItem(listStorageKey(name));
+        render();
+      }
+    });
+  });
+
+  root.querySelectorAll('.person-rename').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const id = e.target.dataset.id;
+      update(s => { const p = s.people.find(p=>p.id===id); if(p) p.name = e.target.value.trim() || p.name; });
+    });
+  });
+  root.querySelectorAll('.person-delete').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const id = e.target.dataset.id;
+      const p = state.people.find(p=>p.id===id);
+      if(confirm(`Retirer ${p.name} ? Le matériel qui lui est attribué redeviendra non attribué.`)){
+        update(s => {
+          s.people = s.people.filter(p=>p.id!==id);
+          s.items.forEach(it => { it.assignedTo = it.assignedTo.filter(pid=>pid!==id); });
+        });
+      }
+    });
+  });
+  root.querySelector('#btn-add-person').addEventListener('click', onAddPerson);
+  root.querySelector('#new-person-name').addEventListener('keydown', e => { if(e.key==='Enter') onAddPerson(); });
+
+  root.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => { ui.view = btn.dataset.view; render(); });
+  });
+
+  if(ui.view === 'categorie'){
+    attachFiltersEvents();
+    root.querySelectorAll('.tab[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => { ui.activeCategory = btn.dataset.cat; render(); });
+    });
+    root.querySelector('#btn-add-category').addEventListener('click', onAddCategory);
+    root.querySelectorAll('[data-action="delete-category"]').forEach(btn => {
+      btn.addEventListener('click', e => { e.stopPropagation(); onDeleteCategory(btn.dataset.cat); });
+    });
+    attachTableEvents(root);
+    const catDetails = root.querySelector('.gen-section');
+    if(catDetails){
+      catDetails.addEventListener('toggle', () => {
+        if(catDetails.open) ui.closedInCategoryView.delete(ui.activeCategory);
+        else ui.closedInCategoryView.add(ui.activeCategory);
+      });
+    }
+  } else if(ui.view === 'general'){
+    attachFiltersEvents();
+    const jump = root.querySelector('#general-jump');
+    if(jump) jump.addEventListener('change', () => {
+      if(jump.value){
+        const el = document.getElementById(jump.value);
+        const cat = state.categories.find(c => slug(c) === jump.value);
+        if(el){ el.open = true; if(cat) ui.openCategories.add(cat); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+      }
+    });
+    root.querySelectorAll('.gen-section').forEach(details => {
+      details.addEventListener('toggle', () => {
+        const cat = state.categories.find(c => slug(c) === details.id);
+        if(!cat) return;
+        if(details.open) ui.openCategories.add(cat); else ui.openCategories.delete(cat);
+      });
+    });
+    attachTableEvents(root);
+  } else {
+    root.querySelectorAll('[data-action="export-person-pdf"]').forEach(btn => {
+      btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); exportPersonPdf(btn.dataset.id); });
+    });
+    root.querySelectorAll('.person-card').forEach(card => {
+      card.addEventListener('toggle', () => {
+        const id = card.dataset.personId;
+        if(card.open) ui.openPersons.add(id); else ui.openPersons.delete(id);
+      });
+    });
+  }
+}
+
+function attachFiltersEvents(){
+  const s = root.querySelector('#search-input');
+  const o = root.querySelector('#owner-filter');
+  if(s) s.addEventListener('input', e => { ui.search = e.target.value; render(); preserveFocus('#search-input'); });
+  if(o) o.addEventListener('change', e => { ui.owner = e.target.value; render(); });
+}
+
+// Attache tous les événements liés aux items/tableaux, quel que soit le nombre
+// de tableaux présents dans le conteneur (utile pour la vue générale qui en empile plusieurs).
+function attachTableEvents(container){
+  container.querySelectorAll('.new-item-name').forEach(inp => {
+    inp.addEventListener('keydown', e => { if(e.key==='Enter') onAddItem(inp.dataset.cat, inp.value); });
+  });
+  container.querySelectorAll('.btn-add-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = container.querySelector(`.new-item-name[data-cat="${cssEsc(btn.dataset.cat)}"]`);
+      onAddItem(btn.dataset.cat, input ? input.value : '');
+    });
+  });
+
+  container.querySelectorAll('[data-field]').forEach(el => {
+    if(el.dataset.edit === 'text') return;
+    el.addEventListener('change', e => {
+      const id = e.target.dataset.item, field = e.target.dataset.field;
+      update(s => {
+        const it = s.items.find(i=>i.id===id);
+        if(!it) return;
+        if(field==='checked') it.checked = e.target.checked;
+        else if(field==='quantity') it.quantity = Math.max(1, Number(e.target.value)||1);
+        else if(field==='weightGrams') it.weightGrams = Math.max(0, Number(e.target.value)||0);
+        else it[field] = e.target.value;
+      });
+    });
+  });
+
+  container.querySelectorAll('[data-edit="text"]').forEach(span => {
+    span.addEventListener('click', () => startInlineEdit(span));
+  });
+
+  container.querySelectorAll('[data-action="toggle-assign"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const itemId = btn.dataset.item, personId = btn.dataset.person;
+      update(s => {
+        const it = s.items.find(i=>i.id===itemId);
+        const already = it.assignedTo.includes(personId);
+        it.assignedTo = already ? it.assignedTo.filter(id=>id!==personId) : [...it.assignedTo, personId];
+      });
+    });
+  });
+
+  container.querySelectorAll('[data-action="duplicate"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      update(s => {
+        const src = s.items.find(i=>i.id===btn.dataset.item);
+        if(!src) return;
+        const maxOrder = Math.max(0, ...s.items.map(i=>i.order));
+        s.items.push({ ...src, id: uid(), name: src.name + ' (copie)', assignedTo: [...src.assignedTo], order: maxOrder+1 });
+      });
+    });
+  });
+  container.querySelectorAll('[data-action="delete"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const it = state.items.find(i=>i.id===btn.dataset.item);
+      if(confirm(`Supprimer "${it.name}" ?`)) update(s => { s.items = s.items.filter(i=>i.id!==it.id); });
+    });
+  });
+
+  container.querySelectorAll('tr[draggable="true"]').forEach(tr => {
+    tr.addEventListener('dragstart', () => { ui.dragId = tr.dataset.item; tr.style.opacity = '0.4'; });
+    tr.addEventListener('dragend', () => { tr.style.opacity = '1'; });
+    tr.addEventListener('dragover', e => e.preventDefault());
+    tr.addEventListener('drop', () => {
+      const targetId = tr.dataset.item;
+      if(!ui.dragId || ui.dragId === targetId) return;
+      const dragged = state.items.find(i=>i.id===ui.dragId);
+      const target = state.items.find(i=>i.id===targetId);
+      if(!dragged || !target || dragged.category !== target.category){ ui.dragId = null; return; }
+      update(s => {
+        const catItems = s.items.filter(i=>i.category===target.category).sort((a,b)=>a.order-b.order);
+        const ids = catItems.map(i=>i.id);
+        const from = ids.indexOf(ui.dragId), to = ids.indexOf(targetId);
+        ids.splice(to, 0, ...ids.splice(from,1));
+        ids.forEach((id,idx) => { s.items.find(i=>i.id===id).order = idx; });
+      });
+      ui.dragId = null;
+    });
+  });
+}
+
+function cssEsc(s){ return String(s).replace(/["\\]/g, '\\$&'); }
+
+function startInlineEdit(span){
+  const id = span.dataset.item, field = span.dataset.field;
+  const it = state.items.find(i=>i.id===id);
+  const input = document.createElement('input');
+  input.value = it[field] || '';
+  input.placeholder = field === 'note' ? 'note…' : '';
+  span.replaceWith(input);
+  input.focus();
+  input.select();
+  const commit = () => {
+    const val = input.value.trim();
+    setTimeout(() => {
+      update(s => { const item = s.items.find(i=>i.id===id); if(field==='name'){ if(val) item.name = val; } else item.note = input.value; });
+    }, 0);
+  };
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => { if(e.key==='Enter') input.blur(); });
+}
+
+function preserveFocus(selector){
+  const el = root.querySelector(selector);
+  if(el){ el.focus(); const v = el.value; el.value=''; el.value=v; }
+}
+
+/* ============================== ACTIONS ============================== */
+
+function onAddPerson(){
+  const input = root.querySelector('#new-person-name');
+  const name = input.value.trim();
+  if(!name) return;
+  update(s => {
+    const color = PALETTE[s.people.length % PALETTE.length];
+    s.people.push({ id: uid(), name, color });
+  });
+}
+
+function onAddItem(cat, name){
+  name = (name || '').trim();
+  if(!name) return;
+  update(s => {
+    const maxOrder = Math.max(0, ...s.items.map(i=>i.order));
+    s.items.push({ id: uid(), category: cat, name, quantity:1,
+      type:'commun', assignedTo:[], weightGrams:0, note:'', checked:false, order: maxOrder+1 });
+  });
+}
+
+function onAddCategory(){
+  const name = prompt('Nom de la nouvelle catégorie ?', '');
+  if(!name || !name.trim()) return;
+  const clean = name.trim();
+  if(state.categories.includes(clean)){ alert('Cette catégorie existe déjà.'); return; }
+  update(s => { s.categories.push(clean); });
+  ui.activeCategory = clean;
+  render();
+}
+
+function onDeleteCategory(cat){
+  const count = state.items.filter(it=>it.category===cat).length;
+  const msg = count > 0
+    ? `Supprimer la catégorie « ${cat} » ? Les ${count} item(s) qu'elle contient seront supprimés aussi.`
+    : `Supprimer la catégorie « ${cat} » ?`;
+  if(!confirm(msg)) return;
+  update(s => {
+    s.categories = s.categories.filter(c=>c!==cat);
+    s.items = s.items.filter(it=>it.category!==cat);
+  });
+  if(ui.activeCategory === cat) ui.activeCategory = state.categories[0] || '';
+  render();
+}
+
+function onReset(){
+  const typed = prompt(
+    `Cette action efface définitivement TOUT le contenu de la liste « ${currentListName} » (personnes, items, catégories) et la remplace par les données de démo.\n\nPour confirmer, tape exactement le nom de la liste : ${currentListName}`
+  );
+  if(typed === null) return; // annulé
+  if(typed.trim() !== currentListName){
+    alert(`Nom incorrect ("${typed}" ne correspond pas à "${currentListName}"). Réinitialisation annulée, rien n'a été modifié.`);
+    return;
+  }
+  state = { people: demoPeople(), items: demoItems(), categories: DEFAULT_CATEGORIES.slice() };
+  ui.activeCategory = state.categories[0];
+  persist();
+  render();
+}
+
+function onSaveTemplate(){
+  const name = prompt('Nom du modèle ?', 'Mon expé') || 'expedition';
+  const template = { name, savedAt: new Date().toISOString(), state };
+  const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `modele-${name.replace(/\s+/g,'_')}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function onLoadTemplate(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const template = JSON.parse(String(reader.result));
+      if(!template.state || !template.state.items || !template.state.people) throw new Error('invalide');
+      if(!template.state.categories || template.state.categories.length===0) template.state.categories = DEFAULT_CATEGORIES.slice();
+      if(confirm(`Charger le modèle "${template.name}" ? Cela remplace les données actuelles.`)){
+        state = template.state;
+        ui.activeCategory = state.categories[0];
+        persist(); render();
+      }
+    }catch(err){ alert('Fichier de modèle invalide.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ============================== EXPORT PDF (chargé à la demande) ============================== */
+
+// Deux sources différentes : si cdnjs est lent/bloqué sur le réseau de l'utilisateur,
+// on retente automatiquement via jsDelivr avant d'abandonner.
+const PDF_CDN_SOURCES = [
+  {
+    jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js',
+    autotable: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js',
+  },
+  {
+    jspdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
+    autotable: 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js',
+  },
+];
+const PDF_LOAD_TIMEOUT_MS = 12000;
+
+function loadScript(src){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    const timer = setTimeout(() => {
+      s.onload = s.onerror = null;
+      reject(new Error(`Délai dépassé en chargeant ${src}`));
+    }, PDF_LOAD_TIMEOUT_MS);
+    s.src = src;
+    s.onload = () => { clearTimeout(timer); resolve(); };
+    s.onerror = () => { clearTimeout(timer); reject(new Error(`Échec du chargement de ${src}`)); };
+    document.head.appendChild(s);
+  });
+}
+
+let pdfLibsPromise = null;
+async function loadPdfLibs(){
+  if(pdfLibsPromise) return pdfLibsPromise;
+
+  pdfLibsPromise = (async () => {
+    let lastError = null;
+    for(const source of PDF_CDN_SOURCES){
+      try{
+        // Si jsPDF n'a pas déjà été chargé correctement par une source précédente
+        if(!window.jspdf || !window.jspdf.jsPDF){
+          await loadScript(source.jspdf);
+        }
+        if(!window.jspdf || !window.jspdf.jsPDF){
+          throw new Error('jsPDF chargé mais window.jspdf.jsPDF est introuvable (build incompatible)');
+        }
+        // Charger le plugin autotable seulement s'il n'est pas déjà attaché
+        if(!window.jspdf.jsPDF.API || !window.jspdf.jsPDF.API.autoTable){
+          await loadScript(source.autotable);
+        }
+        if(!window.jspdf.jsPDF.API || typeof window.jspdf.jsPDF.API.autoTable !== 'function'){
+          throw new Error('jspdf-autotable chargé mais autoTable() est introuvable sur jsPDF.API');
+        }
+        return window.jspdf.jsPDF;
+      }catch(err){
+        lastError = err;
+        console.warn('[PDF] source échouée, tentative suivante si disponible :', err.message);
+      }
+    }
+    throw lastError || new Error('Aucune source PDF disponible');
+  })();
+
+  try{
+    return await pdfLibsPromise;
+  }catch(err){
+    // On NE garde PAS la promesse rejetée en cache : un futur clic doit pouvoir réessayer
+    // (ex. connexion rétablie), au lieu d'échouer indéfiniment comme avant.
+    pdfLibsPromise = null;
+    throw err;
+  }
+}
+
+async function onExportPdf(){
+  const btn = root.querySelector('#btn-export-pdf');
+  btn.disabled = true; btn.textContent = 'Génération…';
+  try{
+    const jsPDF = await loadPdfLibs();
+    const doc = new jsPDF({ unit:'pt', format:'a4' });
+    const marginX = 40; let y = 50;
+
+    doc.setFontSize(18); doc.text('Liste Matériel', marginX, y); y += 20;
+    doc.setFontSize(10); doc.setTextColor(100);
+    doc.text(`Généré le ${new Date().toLocaleDateString('fr-FR')}`, marginX, y);
+    doc.setTextColor(0); y += 25;
+
+    doc.setFontSize(13); doc.text('Synthèse des poids', marginX, y); y += 8;
+    const personRows = state.people.map(p => {
+      const own = state.items.filter(it => it.assignedTo.includes(p.id));
+      const w = own.reduce((s,it) => s + (it.weightGrams*it.quantity)/it.assignedTo.length, 0);
+      return [p.name, formatWeight(w)];
+    });
+    const groupWeight = state.items.filter(it=>it.type==='commun').reduce((s,it)=>s+it.weightGrams*it.quantity,0);
+    personRows.push(['Matériel commun (groupe)', formatWeight(groupWeight)]);
+    const totalWeight = state.items.reduce((s,it)=>s+it.weightGrams*it.quantity,0);
+    personRows.push(['TOTAL EXPÉDITION', formatWeight(totalWeight)]);
+
+    doc.autoTable({ startY:y+6, margin:{left:marginX,right:marginX}, head:[['Personne','Poids porté']],
+      body: personRows, theme:'grid', headStyles:{fillColor:[28,43,36]}, styles:{fontSize:10} });
+    y = doc.lastAutoTable.finalY + 30;
+
+    state.categories.forEach(cat => {
+      const items = state.items.filter(it=>it.category===cat).sort((a,b)=>a.order-b.order);
+      if(items.length===0) return;
+      if(y > 720){ doc.addPage(); y = 50; }
+      doc.setFontSize(13); doc.text(cat, marginX, y); y += 6;
+      doc.autoTable({
+        startY:y+6, margin:{left:marginX,right:marginX},
+        head:[['Item','Qté','Attribué à','Type','Poids unit.','Note']],
+        body: items.map(it => [it.name, String(it.quantity),
+          it.assignedTo.length ? it.assignedTo.map(personName).join(', ') : '—', it.type, formatWeight(it.weightGrams), it.note]),
+        theme:'striped', headStyles:{fillColor:[79,122,92]}, styles:{fontSize:9, cellPadding:4},
+        columnStyles:{0:{cellWidth:140},5:{cellWidth:100}},
+      });
+      y = doc.lastAutoTable.finalY + 20;
+    });
+
+    doc.save(`liste-materiel-${new Date().toISOString().slice(0,10)}.pdf`);
+  }catch(err){
+    alert("Le PDF n'a pas pu être généré (connexion nécessaire au premier export). " + err.message);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Export PDF';
+  }
+}
+
+async function exportPersonPdf(personId){
+  const person = state.people.find(p=>p.id===personId);
+  if(!person) return;
+  const btn = root.querySelector(`[data-action="export-person-pdf"][data-id="${personId}"]`);
+  if(btn){ btn.disabled = true; btn.textContent = '…'; }
+  try{
+    const jsPDF = await loadPdfLibs();
+    const doc = new jsPDF({ unit:'pt', format:'a4' });
+    const marginX = 40; let y = 50;
+    doc.setFontSize(18); doc.text(`Matériel de ${person.name}`, marginX, y); y += 20;
+
+    const items = state.items.filter(it => it.assignedTo.includes(personId));
+    const totalW = items.reduce((s,it) => s + (it.weightGrams*it.quantity)/it.assignedTo.length, 0);
+    doc.setFontSize(11); doc.text(`Poids total porté : ${formatWeight(totalW)}`, marginX, y); y += 20;
+
+    doc.autoTable({
+      startY:y, margin:{left:marginX,right:marginX},
+      head:[['Catégorie','Item','Qté','Poids unit.','Note']],
+      body: items.map(it => [it.category, it.name, String(it.quantity), formatWeight(it.weightGrams), it.note]),
+      theme:'striped', headStyles:{fillColor:[79,122,92]}, styles:{fontSize:9, cellPadding:4},
+    });
+    doc.save(`materiel-${person.name.replace(/\s+/g,'_')}.pdf`);
+  }catch(err){
+    alert("Le PDF n'a pas pu être généré (connexion nécessaire au premier export). " + err.message);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = 'PDF'; }
+  }
+}
+
+/* ============================== DÉMARRAGE ============================== */
+render();
+initSync();
+</script>
+</body>
+</html>
